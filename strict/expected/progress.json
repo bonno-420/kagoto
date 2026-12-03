@@ -1,0 +1,28 @@
+{
+  "status": "FAIL",
+  "summary": {
+    "critical_count": 2,
+    "high_count": 0,
+    "medium_count": 0
+  },
+  "violations": [
+    {
+      "rule_id": "R02_EMPTY_STATE_EXCUSE",
+      "severity": "CRITICAL",
+      "exact_text": "残り29プランは準備中です。",
+      "location_hint": "イベント案内の注記",
+      "action": "DELETE",
+      "reason": "進捗の注記",
+      "suggestion": null
+    },
+    {
+      "rule_id": "R01_DEFENSIVE_DISCLAIMER",
+      "severity": "CRITICAL",
+      "exact_text": "一次情報を確認したものから掲載しています。",
+      "location_hint": "イベント案内の注記",
+      "action": "DELETE",
+      "reason": "公開記事の進捗",
+      "suggestion": null
+    }
+  ]
+}

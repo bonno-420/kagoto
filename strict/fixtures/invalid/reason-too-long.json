@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "summary": {
+    "critical_count": 0,
+    "high_count": 1,
+    "medium_count": 0
+  },
+  "violations": [
+    {
+      "rule_id": "R04_AI_CLICHE_ABSTRACT",
+      "severity": "HIGH",
+      "exact_text": "未来を創る、新しい働き方の近道。",
+      "location_hint": "h1",
+      "action": "REWRITE",
+      "reason": "具体性のない抽象的な見出しで読者が内容を判断できないため修正が必要です",
+      "suggestion": "申請の締切と対象"
+    }
+  ]
+}

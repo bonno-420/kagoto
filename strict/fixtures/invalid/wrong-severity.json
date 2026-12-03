@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "summary": {
+    "critical_count": 0,
+    "high_count": 1,
+    "medium_count": 0
+  },
+  "violations": [
+    {
+      "rule_id": "R01_DEFENSIVE_DISCLAIMER",
+      "severity": "HIGH",
+      "exact_text": "当サービスは、利用者に一切の責任を負いません。",
+      "location_hint": "免責",
+      "action": "DELETE",
+      "reason": "判断に不要な保身免責",
+      "suggestion": null
+    }
+  ]
+}

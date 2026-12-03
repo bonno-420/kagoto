@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>施設を探す｜架空市 公共施設案内</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html">架空市 公共施設案内</a>
+  <span class="tagline">施設の予約状況と利用料金をご案内します。初めての方は利用者登録が必要です。</span>
+</header>
+<nav class="site-nav">
+  <a href="./index.html">施設を探す</a>
+  <a href="./detail.html">予約状況</a>
+  <a href="./price.html">料金</a>
+  <a href="#">よくある質問</a>
+  <a href="#">お問い合わせ</a>
+</nav>
+<main>
+  <h1>施設を探す</h1>
+
+  <h2>未来につなぐ学び</h2>
+  <p class="lead">子どもたちの学びと、地域の集まりを支える施設をご案内します。</p>
+
+  <h2>体育館・会議室を探す</h2>
+  <form class="search-form" action="./index.html" method="get">
+    <div class="field">
+      <label for="q">施設名・用途</label>
+      <input id="q" name="q" type="search" placeholder="例：体育館">
+    </div>
+    <div class="field">
+      <label for="area">地域</label>
+      <select id="area" name="area">
+        <option value="">指定なし</option>
+        <option value="中央区">中央区</option>
+        <option value="東区">東区</option>
+        <option value="西区">西区</option>
+      </select>
+    </div>
+    <button class="button" type="submit">検索する</button>
+  </form>
+
+  <p class="condition" id="cond">条件なし</p>
+  <h2 id="queryLabel">すべての施設</h2>
+
+  <table class="result-table">
+    <thead>
+      <tr>
+        <th>施設</th>
+        <th>地域</th>
+        <th>空き状況</th>
+        <th>料金（1時間）</th>
+        <th>詳細</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>中央体育館 第1競技場</td>
+        <td>中央区</td>
+        <td>土日は残りわずか</td>
+        <td>1,200円（税込）</td>
+        <td><a class="detail-link" href="./detail.html?facility=chuo">詳細を見る</a></td>
+      </tr>
+      <tr>
+        <td>東市民館 第1会議室</td>
+        <td>東区</td>
+        <td>平日は空きあり</td>
+        <td>800円（税込）</td>
+        <td><a class="detail-link" href="./detail.html?facility=higashi">詳細を見る</a></td>
+      </tr>
+      <tr>
+        <td>西児童センター 工作室</td>
+        <td>西区</td>
+        <td>午前のみ空きあり</td>
+        <td>500円（税込）</td>
+        <td><a class="detail-link" href="./detail.html?facility=nishi">詳細を見る</a></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="note">料金は利用時間1時間あたりの金額です。冷暖房費は別途かかります。</p>
+</main>
+<footer class="footer"><p>架空市 公共施設案内（kagoto テスト素材）</p></footer>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var q = params.get('q') || '';
+  var area = params.get('area') || '';
+  var parts = [];
+  if (q) parts.push('キーワード: ' + q);
+  if (area) parts.push('地域: ' + area);
+  document.getElementById('cond').textContent = parts.length ? parts.join(' / ') : '条件なし';
+  document.getElementById('queryLabel').textContent = q ? '「' + q + '」の検索結果' : 'すべての施設';
+
+  if (location.search) {
+    var links = document.querySelectorAll('a.detail-link');
+    for (var i = 0; i < links.length; i++) {
+      var base = links[i].getAttribute('href');
+      links[i].href = base + (base.indexOf('?') === -1 ? '?' : '&') + location.search.slice(1);
+    }
+  }
+})();
+</script>
+</body>
+</html>

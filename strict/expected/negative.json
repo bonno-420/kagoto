@@ -1,0 +1,82 @@
+{
+  "status": "FAIL",
+  "summary": {
+    "critical_count": 3,
+    "high_count": 3,
+    "medium_count": 2
+  },
+  "violations": [
+    {
+      "rule_id": "R01_DEFENSIVE_DISCLAIMER",
+      "severity": "CRITICAL",
+      "exact_text": "当サービスは、利用者に一切の責任を負いません。",
+      "location_hint": "h1直後の免責",
+      "action": "DELETE",
+      "reason": "判断に不要な保身免責",
+      "suggestion": null
+    },
+    {
+      "rule_id": "R02_EMPTY_STATE_EXCUSE",
+      "severity": "CRITICAL",
+      "exact_text": "お知らせは現在準備中です。",
+      "location_hint": "お知らせセクション",
+      "action": "HIDE_SECTION",
+      "reason": "任意セクションの準備中",
+      "suggestion": null
+    },
+    {
+      "rule_id": "R03_OBVIOUS_UI_SPEC",
+      "severity": "CRITICAL",
+      "exact_text": "このボタンを押すと、入力内容が保存されます。",
+      "location_hint": "保存ボタン直前",
+      "action": "DELETE",
+      "reason": "ラベルで自明な操作説明",
+      "suggestion": null
+    },
+    {
+      "rule_id": "R04_AI_CLICHE_ABSTRACT",
+      "severity": "HIGH",
+      "exact_text": "未来を創る、新しい働き方の近道。",
+      "location_hint": "h1",
+      "action": "REWRITE",
+      "reason": "具体性のない抽象見出し",
+      "suggestion": "申請の締切と対象"
+    },
+    {
+      "rule_id": "R05_REDUNDANT_SUBTEXT",
+      "severity": "HIGH",
+      "exact_text": "料金について",
+      "location_hint": "h2 料金 の直後",
+      "action": "DELETE",
+      "reason": "見出しの繰り返し",
+      "suggestion": null
+    },
+    {
+      "rule_id": "R06_EXCESSIVE_ANNOTATION",
+      "severity": "HIGH",
+      "exact_text": "※詳しくはこちら ※条件があります ※最新情報をご確認ください",
+      "location_hint": "料金セクションの注記",
+      "action": "REWRITE",
+      "reason": "同一節に※が3件",
+      "suggestion": "※条件と最新情報は料金表の下にまとめる"
+    },
+    {
+      "rule_id": "R07_TAG_HEADING_BLOAT",
+      "severity": "MEDIUM",
+      "exact_text": "【重要】新着情報・重要なお知らせ",
+      "location_hint": "お知らせ見出しのバッジ",
+      "action": "REWRITE",
+      "reason": "バッジ文言が肥大",
+      "suggestion": "重要なお知らせ"
+    },
+    {
+      "rule_id": "R08_WORDY_LABEL",
+      "severity": "MEDIUM",
+      "exact_text": "お申し込みの手続きをこちらから開始する",
+      "location_hint": "申込リンク",
+      "action": "REWRITE",
+      "reason": "15文字超の文章ラベル",
+      "suggestion": "申込を開始"
+    }
+  ]
+}

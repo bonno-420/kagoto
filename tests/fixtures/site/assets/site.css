@@ -1,0 +1,295 @@
+:root {
+  --ink: #1b2430;
+  --muted: #5c6773;
+  --line: #d9dee5;
+  --bg: #f4f6f8;
+  --paper: #ffffff;
+  --accent: #205d86;
+  --accent-dark: #174763;
+  --notice: #7a4a00;
+  --notice-bg: #fff6e5;
+  --ok: #1f6b45;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+a { color: var(--accent); }
+
+.site-header {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding: 20px 24px 24px;
+}
+
+.site-header .brand {
+  display: block;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+}
+
+.site-header .tagline {
+  display: block;
+  max-width: 38em;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.header-tall .site-header { padding: 30px 20px 34px; }
+
+.header-tall .site-header .tagline { max-width: 30em; font-size: 14px; }
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 10px 24px 14px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.site-nav a { text-decoration: none; }
+
+main {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 32px 24px 72px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 30px;
+  line-height: 1.35;
+}
+
+h2 {
+  margin: 40px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 20px;
+}
+
+h3 {
+  margin: 24px 0 8px;
+  font-size: 17px;
+}
+
+p { margin: 0 0 14px; }
+
+.lead { color: var(--muted); }
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0 0 24px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 13px;
+  list-style: none;
+}
+
+.button {
+  display: inline-block;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.button:hover { background: var(--accent-dark); }
+
+.button-secondary {
+  background: var(--paper);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+
+.panel {
+  padding: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.callout {
+  margin: 20px 0;
+  padding: 14px 18px;
+  background: var(--notice-bg);
+  border-left: 4px solid var(--notice);
+  font-size: 14px;
+}
+
+.callout strong { color: var(--notice); }
+
+.note { color: var(--muted); font-size: 13px; }
+
+.search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+  margin: 20px 0 8px;
+  padding: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.field { display: flex; flex-direction: column; gap: 4px; }
+
+.field label { font-size: 12px; color: var(--muted); }
+
+.field input,
+.field select {
+  min-width: 180px;
+  padding: 8px 10px;
+  border: 1px solid #b9c2cc;
+  border-radius: 4px;
+  font: inherit;
+  background: #fff;
+}
+
+.condition {
+  margin: 14px 0 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* 狭い幅で横にはみ出す一覧（意図的な欠陥） */
+.result-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  background: var(--paper);
+  font-size: 14px;
+}
+
+.result-table th,
+.result-table td {
+  padding: 12px;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.result-table th { background: #eef2f6; white-space: nowrap; }
+
+.back-link { display: inline-block; margin-bottom: 18px; font-size: 14px; }
+
+.info-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: var(--paper);
+  font-size: 14px;
+}
+
+.info-table th,
+.info-table td {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.info-table td { overflow-wrap: anywhere; }
+
+.info-table th { width: 9em; background: #eef2f6; font-weight: 600; }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.card {
+  padding: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.card h3 { margin: 6px 0; font-size: 16px; }
+
+.card p { margin: 0 0 8px; font-size: 14px; }
+
+.tag {
+  display: inline-block;
+  padding: 2px 14px;
+  border-radius: 999px;
+  background: #dceaf3;
+  color: var(--accent-dark);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.price { font-size: 18px; font-weight: 700; }
+
+.stock { color: var(--ok); font-size: 13px; font-weight: 700; }
+
+.empty-title {
+  height: 30px;
+  margin: 24px 0 8px;
+  border-bottom: 0;
+}
+
+.checklist { margin: 0 0 16px; padding-left: 1.3em; }
+
+.checklist li { margin-bottom: 6px; }
+
+.quote {
+  margin: 18px 0;
+  padding: 14px 18px;
+  background: #f2f5f8;
+  border: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.footer {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 24px 40px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.footer p { margin: 0; }
+
+.case-list { padding-left: 1.2em; }
+
+.case-list li { margin-bottom: 14px; }
+
+@media (max-width: 640px) {
+  h1 { font-size: 24px; }
+  main { padding: 24px 18px 56px; }
+  .site-nav { padding: 10px 18px 14px; }
+  .site-header { padding: 18px 18px 20px; }
+  .search-form { padding: 12px; }
+  .field input,
+  .field select { min-width: 0; width: 100%; }
+  .field { flex: 1 1 100%; }
+}

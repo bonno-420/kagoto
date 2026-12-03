@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中央体育館｜架空市 公共施設案内</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body class="header-tall">
+<header class="site-header">
+  <a class="brand" href="../index.html">架空市 公共施設案内</a>
+  <span class="tagline">中央体育館の施設概要、予約状況、利用料金、注意事項をまとめてご案内します。初めて利用する方は、事前に利用者登録を済ませてください。</span>
+</header>
+<nav class="site-nav">
+  <a href="./index.html">施設を探す</a>
+  <a href="./detail.html">予約状況</a>
+  <a href="#">利用者登録</a>
+  <a href="./price.html">料金</a>
+  <a href="#">よくある質問</a>
+  <a href="#">お問い合わせ</a>
+</nav>
+<main>
+  <a class="back-link" href="./index.html">一覧へ戻る</a>
+
+  <h1>中央体育館</h1>
+  <p class="condition" id="ctx">検索条件: なし</p>
+
+  <table class="info-table">
+    <tr><th>所在地</th><td>架空市中央区1-2-3</td></tr>
+    <tr><th>開館時間</th><td>9:00〜21:00</td></tr>
+    <tr><th>休館日</th><td>毎月第3火曜日、年末年始</td></tr>
+    <tr><th>料金</th><td>第1競技場 1時間 1,200円（税込）／冷暖房費は別途</td></tr>
+    <tr><th>定員</th><td>30人</td></tr>
+  </table>
+
+  <h2>予約について</h2>
+  <p>利用日の7日前までに予約を取り消してください。それ以降の取り消しは、利用料金の全額が発生します。</p>
+  <p>当日は、受付で利用者証をご提示ください。</p>
+
+  <p><a class="button" href="./price.html">空き状況を見る</a></p>
+
+  <div class="callout">
+    <strong>お知らせ：</strong>現在、予約システムの更新に伴い、表示が実際と異なる場合があります。
+  </div>
+</main>
+<footer class="footer"><p>架空市 公共施設案内（kagoto テスト素材）</p></footer>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var parts = [];
+  if (params.get('q')) parts.push('キーワード: ' + params.get('q'));
+  if (params.get('area')) parts.push('地域: ' + params.get('area'));
+  document.getElementById('ctx').textContent = '検索条件: ' + (parts.length ? parts.join(' / ') : 'なし');
+})();
+</script>
+</body>
+</html>

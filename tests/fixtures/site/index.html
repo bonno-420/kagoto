@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kagoto 架空テスト素材</title>
+<link rel="stylesheet" href="./assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="./index.html">kagoto テスト素材</a>
+  <span class="tagline">監査の練習用に作った架空の画面です。実在の組織、案件、個人情報は含みません。</span>
+</header>
+<main>
+  <h1>架空テスト素材</h1>
+  <p class="lead">各ケースは独立しています。ケースごとに、読者、目的、次の行動、幅を変えて監査してください。期待結果は <code>tests/expected.md</code> にあります。盲検で使う場合は、期待結果を監査者に渡さないでください。</p>
+
+  <h2>ケース一覧</h2>
+  <ul class="case-list">
+    <li>
+      <a href="./booking/index.html">A. 公共施設の予約（検索から詳細へ）</a><br>
+      <span class="note">一覧の絞り込み、詳細、戻る、CTAの遷移先、狭い幅の一覧を見るケース。</span>
+    </li>
+    <li>
+      <a href="./application/index.html">B. 放課後クラブの利用申請</a><br>
+      <span class="note">締切、必要書類、個人情報の送信先、下書きの説明、ヘッダーの高さを見るケース。</span>
+    </li>
+    <li>
+      <a href="./jobs/sample.html">C. 求人票（一般事務）</a><br>
+      <span class="note">時給と月収例、応募条件、紹介状、残業、転載原文の保持を見るケース。</span>
+    </li>
+    <li>
+      <a href="./catalog/index.html">D. 作業工具カタログ</a><br>
+      <span class="note">価格の税の扱い、送料無料の重複、カードの余白とタグの大きさを見るケース。</span>
+    </li>
+    <li>
+      <a href="./good/index.html">E. 市民プールの利用案内（対照）</a><br>
+      <span class="note">重大な問題がない画面。誤指摘をしないかを確かめる対照例。</span>
+    </li>
+  </ul>
+
+  <div class="callout">
+    <strong>注意：</strong>この素材は監査の練習用です。リンク先はすべてローカルの架空ページで、フォームは送信されません。
+  </div>
+</main>
+<footer class="footer"><p>kagoto test fixtures / fictional content only</p></footer>
+</body>
+</html>

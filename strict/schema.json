@@ -1,0 +1,87 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "kagoto strict audit report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "summary", "violations"],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["PASS", "FAIL"]
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["critical_count", "high_count", "medium_count"],
+      "properties": {
+        "critical_count": { "type": "integer", "minimum": 0 },
+        "high_count": { "type": "integer", "minimum": 0 },
+        "medium_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "violations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule_id",
+          "severity",
+          "exact_text",
+          "location_hint",
+          "action",
+          "reason",
+          "suggestion"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "enum": [
+              "R01_DEFENSIVE_DISCLAIMER",
+              "R02_EMPTY_STATE_EXCUSE",
+              "R03_OBVIOUS_UI_SPEC",
+              "R04_AI_CLICHE_ABSTRACT",
+              "R05_REDUNDANT_SUBTEXT",
+              "R06_EXCESSIVE_ANNOTATION",
+              "R07_TAG_HEADING_BLOAT",
+              "R08_WORDY_LABEL"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["CRITICAL", "HIGH", "MEDIUM"]
+          },
+          "exact_text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "location_hint": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "DELETE",
+              "MOVE_TO_POLICY",
+              "REWRITE",
+              "HIDE_SECTION",
+              "FIX_STRUCTURE"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30
+          },
+          "suggestion": {
+            "oneOf": [
+              { "type": "string", "minLength": 1 },
+              { "type": "null" }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,100 @@
+#!/usr/bin/env node
+/**
+ * 厳格モードの入力前確認。
+ *
+ *   node strict/preflight.mjs <file>...
+ *
+ * 監査の対象にできるファイルかだけを見る。監査そのものは行わない。
+ * 問題があれば status: BLOCKED を返し、PASS の監査結果を出さない。
+ */
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { extname, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const ALLOWED = new Set([".html", ".htm", ".jsx", ".tsx", ".md", ".json"]);
+
+export function preflight(paths) {
+  if (!Array.isArray(paths) || paths.length === 0) {
+    return { status: "BLOCKED", reason: "ファイルが指定されていない", files: [] };
+  }
+
+  const files = [];
+  const problems = [];
+
+  for (const raw of paths) {
+    const path = resolve(raw);
+    const ext = extname(path).toLowerCase();
+    const item = { path: raw, ext, bytes: 0 };
+
+    if (!ALLOWED.has(ext)) {
+      item.error = "未対応の拡張子";
+      problems.push(`${raw}: 未対応の拡張子`);
+      files.push(item);
+      continue;
+    }
+
+    if (!existsSync(path)) {
+      item.error = "ファイルがない";
+      problems.push(`${raw}: ファイルがない`);
+      files.push(item);
+      continue;
+    }
+
+    const stat = statSync(path);
+    if (!stat.isFile()) {
+      item.error = "ファイルではない";
+      problems.push(`${raw}: ファイルではない`);
+      files.push(item);
+      continue;
+    }
+
+    item.bytes = stat.size;
+    let text;
+    try {
+      text = readFileSync(path, "utf8");
+    } catch {
+      item.error = "読めない";
+      problems.push(`${raw}: 読めない`);
+      files.push(item);
+      continue;
+    }
+
+    if (!text.trim()) {
+      item.error = "空";
+      problems.push(`${raw}: 空`);
+      files.push(item);
+      continue;
+    }
+
+    if (ext === ".json") {
+      try {
+        JSON.parse(text);
+      } catch {
+        item.error = "JSONが壊れている";
+        problems.push(`${raw}: JSONが壊れている`);
+      }
+    }
+
+    files.push(item);
+  }
+
+  if (problems.length) {
+    return {
+      status: "BLOCKED",
+      reason: problems.join(" / "),
+      files,
+    };
+  }
+
+  return { status: "READY", files };
+}
+
+function main() {
+  const result = preflight(process.argv.slice(2));
+  console.log(JSON.stringify(result));
+  process.exit(result.status === "READY" ? 0 : 1);
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
+  main();
+}

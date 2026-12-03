@@ -1,0 +1,19 @@
+{
+  "status": "FAIL",
+  "summary": {
+    "critical_count": 1,
+    "high_count": 0,
+    "medium_count": 0
+  },
+  "violations": [
+    {
+      "rule_id": "R03_OBVIOUS_UI_SPEC",
+      "severity": "CRITICAL",
+      "exact_text": "このボタンを押すと、入力内容が保存されます。",
+      "location_hint": "保存ボタン直前",
+      "action": "DELETE",
+      "reason": "ラベルで自明な操作説明",
+      "suggestion": "保存"
+    }
+  ]
+}
