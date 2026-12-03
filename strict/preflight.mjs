@@ -53,15 +53,15 @@ export function preflight(paths) {
     try {
       text = readFileSync(path, "utf8");
     } catch {
-      item.error = "読めない";
-      problems.push(`${raw}: 読めない`);
+      item.error = "ファイルを読み込めません";
+      problems.push(`${raw}: ファイルを読み込めません`);
       files.push(item);
       continue;
     }
 
     if (!text.trim()) {
-      item.error = "空";
-      problems.push(`${raw}: 空`);
+      item.error = "ファイルの内容が空です";
+      problems.push(`${raw}: ファイルの内容が空です`);
       files.push(item);
       continue;
     }
@@ -70,8 +70,8 @@ export function preflight(paths) {
       try {
         JSON.parse(text);
       } catch {
-        item.error = "JSONが壊れている";
-        problems.push(`${raw}: JSONが壊れている`);
+        item.error = "JSONの構文を確認してください";
+        problems.push(`${raw}: JSONの構文を確認してください`);
       }
     }
 

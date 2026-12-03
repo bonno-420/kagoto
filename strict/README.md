@@ -4,21 +4,23 @@
 
 ## 使い方
 
-入力的前置：
+監査するファイルを確認します。リポジトリの直下で実行してください。
 
 ```sh
 node strict/preflight.mjs path/to/page.html
 ```
 
-`status` が `READY` なら監査する。`BLOCKED` なら監査を開始せず、足りない入力を直す。空、読めない、未対応拡張子、壊れたJSONは `BLOCKED` になり、違反ゼロの `PASS` にはならない。
+`READY` は入力を受け取れたという意味です。`BLOCKED` が出たら、監査を始めず入力を直してください。未対応の拡張子や空のファイルなども `BLOCKED` になります。
 
-監査は `strict/SKILL.md` に従う。出力はJSONだけ。前置き、総評、コードフェンスは付けない。
+`READY` なら、通常版の `SKILL.md`、厳格版の `strict/SKILL.md`、点検対象の本文をAIに渡します。返ったJSONを `report.json` に保存してください。前置き、総評、コードフェンスは付けません。
 
-出力の検証：
+JSONを検証します。
 
 ```sh
 node strict/validate-output.mjs report.json
 ```
+
+`valid: true` は形式や件数の整合が取れたという意味です。監査結果が `FAIL` でも形式は正しいことがあります。引用と位置、修正案は原文と照らし合わせてください。
 
 ## 対象
 
@@ -37,7 +39,7 @@ HTML / JSX / TSX / Markdown / JSON の、ユーザーに表示される文言。
 | R03_OBVIOUS_UI_SPEC | CRITICAL | 自明なUI仕様の説明。操作結果・条件は残す |
 | R04_AI_CLICHE_ABSTRACT | HIGH | 具体性のないポエム |
 | R05_REDUNDANT_SUBTEXT | HIGH | 見出しの繰り返し |
-| R06_EXCESSIVE_ANNOTATION | HIGH | 同一セクションの過剰な※・括弧・注釈 |
+| R06_EXCESSIVE_ANNOTATION | HIGH | 同じ節に※3件以上、40字超の括弧書き2件以上、または注釈付きラベル3件以上 |
 | R07_TAG_HEADING_BLOAT | MEDIUM | 見出し・バッジ・タグの文言肥大 |
 | R08_WORDY_LABEL | MEDIUM | 15文字超、または文章のリンク・ボタン |
 
@@ -50,7 +52,7 @@ CRITICALが1件以上なら `FAIL`。HIGH/MEDIUMは報告するが、それだ�
 - 「この画面ではまだ送信されません」などの操作結果。
 - 締切、対象、適用条件、例外、費用、取消・返金。
 - 実際の検索0件、実障害、停止、エラー。
-- 法的・契約上必要な免責（削除ではなくポリシーへ移動）。
+- 法的・契約上必要な免責。必要なときに読める場合に限り、ポリシーへの移動を検討します。
 
 R01/R06/R08の形だけで必要情報を消さない。R02で隠すのは、データ未投入の任意セクションだけ。
 
@@ -68,10 +70,4 @@ node strict/test.mjs
 node --test tests/release.test.mjs
 ```
 
-`strict/test.mjs` は、入力前確認、正例、負例（R01〜R08）、壊れた出力の拒否を確認する。監査の再現率や意味判断の正しさは判定しない。
-
-## 状態
-
-- 実装済み。通常モードは不変。
-- 独立評価は未実施。Neon / GLM 5.3 / OC Free の既存検証を、厳格モードの検証として扱わない。
-- 自動修正、公開、pushはしない。
+`strict/test.mjs` は入力チェック、同梱の期待JSON、不正な報告例の拒否を確認します。モデルは呼び出しません。

@@ -103,7 +103,7 @@ const progressKeep = [
   "作品例。花材は季節によって変わります。",
 ];
 check(
-  "判断に必要な3文を違反にしない",
+  "期待JSONでは保持対象の3文を違反に含めない",
   progressKeep.every((text) => !progressReport.violations.some((v) => v.exact_text === text))
 );
 check(
@@ -116,7 +116,7 @@ const preserved = ["検索結果は0件です。", "この画面ではまだ送�
 const wronglyFlagged = negativeReport.violations
   .map((v) => v.exact_text)
   .filter((text) => preserved.includes(text));
-check("0件・未送信の事実を違反にしない", wronglyFlagged.length === 0, wronglyFlagged.join(" / "));
+check("期待JSONでは0件・未送信を違反に含めない", wronglyFlagged.length === 0, wronglyFlagged.join(" / "));
 
 // 壊れた出力は拒否する
 const invalidDir = join(strict, "fixtures", "invalid");

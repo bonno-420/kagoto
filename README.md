@@ -9,7 +9,7 @@
 
 ## 使ってみる
 
-[SKILL.md](SKILL.md) と、点検したい画面のURL・画像・HTMLなどをAIに渡します。最初は[架空の申請画面](tests/fixtures/site/application/index.html)で試せます。
+[SKILL.md](SKILL.md) と、点検したい画面のURL・画像・HTMLなどをAIに渡します。最初は[架空の申請画面](tests/fixtures/site/application/index.html)で試せます。文言だけを見るならHTMLをAIに渡し、ボタンの動きも見るなら[リポジトリをダウンロード](https://github.com/bonno-420/kagoto/archive/refs/heads/main.zip)して、手元で `tests/fixtures/site/application/index.html` を開いてください。
 
 ~~~text
 Kagotoでこの申請画面を見てください。
@@ -30,7 +30,7 @@ URLをブラウザで開けるなら、PCとスマホの幅で実際に操作し
 
 1. `node strict/preflight.mjs 対象ファイル` で入力を確認します。`BLOCKED` が出たら、入力を直してから進みます。
 2. [SKILL.md](SKILL.md) と [strict/SKILL.md](strict/SKILL.md) をAIに渡し、結果を `report.json` に保存します。
-3. `node strict/validate-output.mjs report.json` で、形式と件数の整合を確認します。指摘の妥当性は、元の画面や資料と照らし合わせて判断します。
+3. `node strict/validate-output.mjs report.json` で、形式と件数の整合を確認します。`valid: true` は報告形式が正しいという意味で、監査結果の `status: FAIL` と両立します。`status: PASS` でもHIGH・MEDIUMの指摘は残ります。指摘の内容は元の画面と照らし合わせてください。
 
 入力チェック、JSONの検証、同梱テストには Node.js 22 以降が必要です。パッケージのインストールは不要です。
 

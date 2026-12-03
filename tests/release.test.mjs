@@ -20,7 +20,7 @@ test('壊れた監査結果は成功にしない',()=>{
   assert.throws(()=>parseAuditText('```json\n{}\n```'));
   assert.equal(validateReport({status:'PASS',summary:{critical_count:1,high_count:0,medium_count:0},violations:[]}).valid,false);
 });
-test('公開候補に内部ログ・認証情報・ローカルパスを含めない',()=>{
+test('公開物に禁止パス・既知の認証情報パターンを含めない',()=>{
   const walk=d=>readdirSync(d,{withFileTypes:true}).flatMap(e=>{
     if(e.name==='.git')return [];
     const p=join(d,e.name);return e.isDirectory()?walk(p):[p];
@@ -30,5 +30,19 @@ test('公開候補に内部ログ・認証情報・ローカルパスを含め�
     assert.doesNotMatch(p, /[\\/](?:runs|evaluation|baseline|node_modules)[\\/]|[\\/]\.env(?:\.|$)/);
     if(p===fileURLToPath(import.meta.url)) continue;
     assert.doesNotMatch(readFileSync(p,'utf8'),bad,p);
+  }
+});
+
+test('厳格モードで未送信の説明を削除対象にしない',()=>{
+  const strict=read('strict/SKILL.md');
+  const rule=strict.split('### R01_DEFENSIVE_DISCLAIMER')[1].split('### R02_EMPTY_STATE_EXCUSE')[0];
+  assert.match(rule,/R01の対象外[^\n]*この画面ではまだ送信されません/);
+  assert.doesNotMatch(rule,/残さない[^\n]*この画面ではまだ送信されません/);
+  const fixture=read('strict/fixtures/negative.html');
+  const report=parseAuditText(read('strict/expected/negative.json'));
+  assert.ok(report.violations.some(v=>v.rule_id==='R01_DEFENSIVE_DISCLAIMER'));
+  for(const text of ['検索結果は0件です。','この画面ではまだ送信されません。']){
+    assert.ok(fixture.includes(text));
+    assert.ok(!report.violations.some(v=>v.exact_text.includes(text)||text.includes(v.exact_text)));
   }
 });

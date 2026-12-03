@@ -50,7 +50,7 @@ export function parseAuditText(text) {
     throw new Error("コードフェンスがある");
   }
   if (!trimmed.startsWith("{") || !trimmed.endsWith("}")) {
-    throw new Error("JSON以外の文字がある");
+    throw new Error("監査結果はJSONオブジェクトで指定してください");
   }
   return JSON.parse(trimmed);
 }
@@ -75,7 +75,7 @@ export function validateReport(report) {
 
   const summary = report.summary;
   if (!summary || typeof summary !== "object" || Array.isArray(summary)) {
-    fail("summary がない");
+    fail("summary にはオブジェクトを指定してください");
   } else {
     const summaryKeys = Object.keys(summary).sort();
     if (JSON.stringify(summaryKeys) !== JSON.stringify([...SUMMARY_KEYS].sort())) {
@@ -117,7 +117,7 @@ export function validateReport(report) {
     }
 
     if (typeof v.exact_text !== "string" || !v.exact_text.trim()) {
-      fail(`${prefix} の exact_text が空`);
+      fail(`${prefix} の exact_text には空でない文字列を指定してください`);
     }
     if (typeof v.location_hint !== "string" || !v.location_hint.trim()) {
       fail(`${prefix} の location_hint が空`);
@@ -181,7 +181,7 @@ export function validateReport(report) {
 function main() {
   const file = process.argv[2];
   if (!file) {
-    console.log(JSON.stringify({ valid: false, errors: ["ファイルを指定する"] }));
+    console.log(JSON.stringify({ valid: false, errors: ["検証するJSONファイルを指定してください"] }));
     process.exit(1);
   }
 

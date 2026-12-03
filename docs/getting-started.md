@@ -32,11 +32,11 @@ kagoto は、公開前の日本語Web画面を「読者が目的の情報に到�
 
 スキルに対応していない環境では、`SKILL.md` の内容を依頼の前に貼り付けます。以後の会話では、その指示を監査の基準として扱わせます。
 
-インストールはコピーだけです。ビルド、依存パッケージ、APIキーは不要です。
+通常モードは `SKILL.md` をコピーするだけで使えます。厳格モードの入力チェックやJSONの検証、同梱テストを使う場合は、リポジトリ一式を取得し、その直下で実行してください（Node.js 22以降）。
 
 ## 3. 依頼する
 
-最小限の依頼でも動きますが、読者と目的があるほど指摘が鋭くなります。
+誰が何を探しているかを伝えると、その人が迷う箇所を具体的に点検できます。
 
 ```text
 kagotoで監査してください。
@@ -72,6 +72,11 @@ kagotoで文言だけ監査してください。
 
 ```sh
 node strict/preflight.mjs path/to/page.html
+```
+
+`READY` なら、通常版と厳格版の `SKILL.md`、点検対象の本文をAIに渡します。返ったJSONを `report.json` に保存して、次のコマンドで検証します。
+
+```sh
 node strict/validate-output.mjs report.json
 ```
 
@@ -82,7 +87,7 @@ node strict/validate-output.mjs report.json
 ```text
 監査サマリ
 - 到達: 確認済み / 未達 / 未確認 / 対象外
-- 判断: 確認済み / 不足 / 未確認 / 対象外
+- 判断: 確認済み / 一部不足 / 不足 / 未確認 / 対象外
 
 指摘
 - 対象箇所、区分、証拠、観察、問題点、修正案、残す情報
@@ -104,9 +109,9 @@ node strict/validate-output.mjs report.json
 
 1つでも欠ける場合は、その箇所を指して再確認を依頼します。
 
-### 下振れと上振れ
+### 必ず指摘する問題と、任意の改善案
 
-報告の指摘は、直さないと読者が誤る「下振れ」と、あるとよい「上振れ」に分かれます。
+指摘は、利用者の判断や操作を妨げる問題と、任意の改善案に分かれます。
 
 - **下振れ（必須）**：元の意味、条件、数値、対象者の欠落。操作結果と表示の不一致。未確認の断言。見つけたら必ず報告されます。
 - **上振れ（任意）**：文体、言い回し、リズム、見出しの具体化、余白。合格条件にはならず、必要なら既存の文章チェックに渡します。
@@ -142,4 +147,4 @@ node strict/validate-output.mjs report.json
 node --test tests/release.test.mjs
 ```
 
-`tests/fixtures/site/index.html` をブラウザで開き、[tests/cases.md](../tests/cases.md) の手順で操作します。期待する指摘は [tests/expected.md](../tests/expected.md) にあります。盲検で試す場合は、`tests/expected.md` を監査者に渡さないでください。
+`tests/fixtures/site/index.html` をブラウザで開き、[ケースの手順](../tests/cases.md)で操作します。監査後に[期待結果](../tests/expected.md)と照らし合わせてください。

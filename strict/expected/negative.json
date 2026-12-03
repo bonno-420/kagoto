@@ -38,9 +38,9 @@
       "severity": "HIGH",
       "exact_text": "未来を創る、新しい働き方の近道。",
       "location_hint": "h1",
-      "action": "REWRITE",
+      "action": "DELETE",
       "reason": "具体性のない抽象見出し",
-      "suggestion": "申請の締切と対象"
+      "suggestion": null
     },
     {
       "rule_id": "R05_REDUNDANT_SUBTEXT",
@@ -56,15 +56,15 @@
       "severity": "HIGH",
       "exact_text": "※詳しくはこちら ※条件があります ※最新情報をご確認ください",
       "location_hint": "料金セクションの注記",
-      "action": "REWRITE",
+      "action": "DELETE",
       "reason": "同一節に※が3件",
-      "suggestion": "※条件と最新情報は料金表の下にまとめる"
+      "suggestion": null
     },
     {
       "rule_id": "R07_TAG_HEADING_BLOAT",
       "severity": "MEDIUM",
       "exact_text": "【重要】新着情報・重要なお知らせ",
-      "location_hint": "お知らせ見出しのバッジ",
+      "location_hint": "料金セクションの注記直後のバッジ",
       "action": "REWRITE",
       "reason": "バッジ文言が肥大",
       "suggestion": "重要なお知らせ"
