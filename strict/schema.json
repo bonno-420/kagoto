@@ -53,11 +53,13 @@
           },
           "exact_text": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "[^\\u0009-\\u000D\\u0020\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]"
           },
           "location_hint": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "pattern": "[^\\u0009-\\u000D\\u0020\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]"
           },
           "action": {
             "type": "string",
@@ -72,16 +74,26 @@
           "reason": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 30
+            "maxLength": 30,
+            "pattern": "[^\\u0009-\\u000D\\u0020\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]"
           },
           "suggestion": {
             "oneOf": [
-              { "type": "string", "minLength": 1 },
+              { "type": "string", "minLength": 1, "pattern": "[^\\u0009-\\u000D\\u0020\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]" },
               { "type": "null" }
             ]
           }
-        }
+        },
+        "allOf": [
+          {"if": {"properties": {"action": {"enum": ["REWRITE", "FIX_STRUCTURE"]}}}, "then": {"properties": {"suggestion": {"type": "string", "pattern": "[^\\u0009-\\u000D\\u0020\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]"}}}, "else": {"properties": {"suggestion": {"type": "null"}}}},
+          {"if": {"properties": {"rule_id": {"enum": ["R01_DEFENSIVE_DISCLAIMER", "R02_EMPTY_STATE_EXCUSE", "R03_OBVIOUS_UI_SPEC"]}}}, "then": {"properties": {"severity": {"const": "CRITICAL"}}}},
+          {"if": {"properties": {"rule_id": {"enum": ["R04_AI_CLICHE_ABSTRACT", "R05_REDUNDANT_SUBTEXT", "R06_EXCESSIVE_ANNOTATION"]}}}, "then": {"properties": {"severity": {"const": "HIGH"}}}},
+          {"if": {"properties": {"rule_id": {"enum": ["R07_TAG_HEADING_BLOAT", "R08_WORDY_LABEL"]}}}, "then": {"properties": {"severity": {"const": "MEDIUM"}}}}
+        ]
       }
     }
-  }
+  },
+  "allOf": [
+    {"if": {"properties": {"violations": {"contains": {"properties": {"severity": {"const": "CRITICAL"}}, "required": ["severity"]}}}}, "then": {"properties": {"status": {"const": "FAIL"}}}, "else": {"properties": {"status": {"const": "PASS"}}}}
+  ]
 }

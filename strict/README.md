@@ -43,7 +43,11 @@ HTML / JSX / TSX / Markdown / JSON の、ユーザーに表示される文言。
 | R07_TAG_HEADING_BLOAT | MEDIUM | 見出し・バッジ・タグの文言肥大 |
 | R08_WORDY_LABEL | MEDIUM | 15文字超、または文章のリンク・ボタン |
 
-CRITICALが1件以上なら `FAIL`。HIGH/MEDIUMは報告するが、それだけでは `FAIL` にしない。詳細は `SKILL.md`。
+CRITICALが1件以上なら `FAIL`。HIGH/MEDIUMは報告するが、それだけでは `FAIL` にしない。
+
+通常モードでは参考扱いの「見れば分かる操作説明」も、厳格モードでは公開前に余計な説明を残さないため、R03として1件で `FAIL` にします。操作できないという判定ではありません。判断に必要な事実は、どちらのモードでも残します。
+
+[JSON Schema](schema.json) とCLIは、ルールと重要度、CRITICALの有無と合否、修正案の要否を同じ基準で判定します。集計欄の数字が指摘の実件数と一致するかは、CLIで確認してください。
 
 ## 判断を変える情報
 

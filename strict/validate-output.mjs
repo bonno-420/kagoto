@@ -107,9 +107,11 @@ export function validateReport(report) {
       fail(`${prefix} のキーが違う: ${keys.join(",")}`);
     }
 
-    const expectedSeverity = RULE_SEVERITY[v.rule_id];
+    const expectedSeverity = typeof v.rule_id === "string" && Object.hasOwn(RULE_SEVERITY, v.rule_id)
+      ? RULE_SEVERITY[v.rule_id]
+      : undefined;
     if (!expectedSeverity) {
-      fail(`${prefix} の rule_id が不明: ${v.rule_id}`);
+      fail(`${prefix} の rule_id が不明`);
     } else if (v.severity !== expectedSeverity) {
       fail(`${prefix} の severity が違う: ${v.severity} (期待 ${expectedSeverity})`);
     } else {
