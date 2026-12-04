@@ -36,6 +36,9 @@ report["violations"] = [finding]
 report["summary"]["high_count"] = 1
 cases.append(("PASS with HIGH only", report, True))
 
+count_mismatch = deepcopy(report)
+count_mismatch["summary"]["high_count"] = 0
+
 report = deepcopy(sample)
 report["status"] = "PASS"
 cases.append(("PASS with CRITICAL", report, False))
@@ -51,10 +54,13 @@ console.log(JSON.stringify(reports.map(report => validateReport(report).valid)))
 """
 result = subprocess.run(
     ["node", "--input-type=module", "-e", script], cwd=ROOT, check=True,
-    input=json.dumps([report for _, report, _ in cases]), text=True, capture_output=True,
+    input=json.dumps([report for _, report, _ in cases] + [count_mismatch]),
+    text=True, capture_output=True,
 )
-by_cli = json.loads(result.stdout)
+*by_cli, count_mismatch_cli = json.loads(result.stdout)
 for (name, report, expected), cli in zip(cases, by_cli, strict=True):
     by_schema = validator.is_valid(report)
     assert by_schema == cli == expected, (name, by_schema, cli, expected)
-print(f"{len(cases)} JSON Schema/CLI parity cases passed")
+assert validator.is_valid(count_mismatch), "schema should accept one HIGH with high_count 0"
+assert count_mismatch_cli is False, "CLI should reject one HIGH with high_count 0"
+print(f"{len(cases)} JSON Schema/CLI parity cases and the HIGH count mismatch case passed")

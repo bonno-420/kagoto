@@ -111,7 +111,15 @@ export function validateReport(report) {
       ? RULE_SEVERITY[v.rule_id]
       : undefined;
     if (!expectedSeverity) {
-      fail(`${prefix} の rule_id が不明`);
+      let message = `${prefix} の rule_id が不明`;
+      if (typeof v.rule_id === "string") {
+        const quoted = JSON.stringify(v.rule_id).replace(
+          /[\p{Cc}\p{Bidi_Control}\u2028\u2029]/gu,
+          (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`,
+        );
+        message += `: ${quoted}`;
+      }
+      fail(message);
     } else if (v.severity !== expectedSeverity) {
       fail(`${prefix} の severity が違う: ${v.severity} (期待 ${expectedSeverity})`);
     } else {

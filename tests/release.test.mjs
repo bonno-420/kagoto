@@ -20,6 +20,28 @@ test('壊れた監査結果は成功にしない',()=>{
   assert.throws(()=>parseAuditText('```json\n{}\n```'));
   assert.equal(validateReport({status:'PASS',summary:{critical_count:1,high_count:0,medium_count:0},violations:[]}).valid,false);
 });
+test('不明なrule_idは文字列の場合だけ値を1行で表示する', () => {
+  const report = parseAuditText(read('strict/expected/negative.json'));
+  const finding = report.violations[0];
+  const message = 'violations[0] の rule_id が不明';
+  for (const [ruleId, expected] of [
+    ['R04_AI_CLICHE_ABSTRCT', `${message}: "R04_AI_CLICHE_ABSTRCT"`],
+    ['', `${message}: ""`],
+    [
+      'bad\\id"\r\n\u0085\u2028\u2029\u202e',
+      String.raw`${message}: "bad\\id\"\r\n\u0085\u2028\u2029\u202e"`,
+    ],
+    [null, message],
+    [42, message],
+    [[finding.rule_id], message],
+    [{toString: null, valueOf: null}, message],
+  ]) {
+    finding.rule_id = ruleId;
+    const result = validateReport(report);
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.includes(expected), JSON.stringify(result.errors));
+  }
+});
 test('公開物に禁止パス・既知の認証情報パターンを含めない',()=>{
   const walk=d=>readdirSync(d,{withFileTypes:true}).flatMap(e=>{
     if(e.name==='.git')return [];
