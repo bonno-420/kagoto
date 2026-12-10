@@ -75,3 +75,5 @@ node --test tests/release.test.mjs
 ```
 
 `strict/test.mjs` は入力チェック、同梱の期待JSON、不正な報告例の拒否を確認します。モデルは呼び出しません。
+
+根拠を同じ画面・状態の固定版に照らす任意工程: [根拠照合](./EVIDENCE.md)。

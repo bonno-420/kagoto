@@ -17,6 +17,7 @@ jobs:
         with:
           node-version: '22'
       - run: node strict/test.mjs
+      - run: node --test strict/evidence.test.mjs
       - run: node --test tests/release.test.mjs
       - name: Check JSON Schema and CLI agreement
         run: |

@@ -9,7 +9,7 @@
 
 ## 使ってみる
 
-[SKILL.md](SKILL.md) と、点検したい画面のURL・画像・HTMLなどをAIに渡します。最初は[架空の申請画面](tests/fixtures/site/application/index.html)で試せます。文言だけを見るならHTMLをAIに渡し、ボタンの動きも見るなら[リポジトリをダウンロード](https://github.com/bonno-420/kagoto/archive/refs/tags/v0.1.3.zip)して、手元で `tests/fixtures/site/application/index.html` を開いてください。
+[SKILL.md](SKILL.md) と、点検したい画面のURL・画像・HTMLなどをAIに渡します。最初は[架空の申請画面](tests/fixtures/site/application/index.html)で試せます。文言だけを見るならHTMLをAIに渡し、ボタンの動きも見るなら[リポジトリをダウンロード](https://github.com/bonno-420/kagoto/archive/refs/tags/v0.1.4.zip)して、手元で `tests/fixtures/site/application/index.html` を開いてください。
 
 ~~~text
 Kagotoでこの申請画面を見てください。
@@ -35,6 +35,10 @@ URLをブラウザで開けるなら、PCとスマホの幅で実際に操作し
 通常モードでは、見れば分かる操作説明は参考の指摘です。厳格モードでは、公開前に余計な説明を残さないため、R03として1件でもあれば不合格にします。画面が操作できないという意味ではありません。送信の有無や締切など、判断に必要な情報はどちらでも残します。
 
 入力チェック、JSONの検証、同梱テストには Node.js 22 以降が必要です。パッケージのインストールは不要です。
+
+## 指摘の引用を照合する（任意）
+
+[根拠照合の使い方](strict/EVIDENCE.md)に沿って、採取した画面の文言と報告書を照合できます。指定した画面・要素に原文があるか、どの画面を採取できたかは別々に表示します。画面の自動採取や公開の可否判定はしません。
 
 ## 同梱のサンプルを検証する
 
