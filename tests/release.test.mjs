@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
 import {readFileSync, readdirSync} from 'node:fs';
-import {join, dirname} from 'node:path';
+import {join, dirname, relative, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {preflight} from '../strict/preflight.mjs';
 import {parseAuditText,validateReport} from '../strict/validate-output.mjs';
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = p => readFileSync(join(root,p),'utf8');
@@ -42,6 +44,9 @@ test('不明なrule_idは文字列の場合だけ値を1行で表示する', () 
     assert.ok(result.errors.includes(expected), JSON.stringify(result.errors));
   }
 });
+const FORBIDDEN_REL_PATH = /(?:^|\/)(?:runs|evaluation|baseline|node_modules)\/|(?:^|\/)\.env(?:\.|$)/;
+const toRelPosix = (baseDir, filePath) => relative(baseDir, filePath).replaceAll('\\', '/');
+
 test('公開物に禁止パス・既知の認証情報パターンを含めない',()=>{
   const walk=d=>readdirSync(d,{withFileTypes:true}).flatMap(e=>{
     if(e.name==='.git')return [];
@@ -49,10 +54,16 @@ test('公開物に禁止パス・既知の認証情報パターンを含めな�
   });
   const bad=/(?:[A-Z]:\\Users\\|\/home\/|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{25,}|sk-[A-Za-z0-9_-]{24,})/i;
   for(const p of walk(root)){
-    assert.doesNotMatch(p, /[\\/](?:runs|evaluation|baseline|node_modules)[\\/]|[\\/]\.env(?:\.|$)/);
+    assert.doesNotMatch(toRelPosix(root, p), FORBIDDEN_REL_PATH, p);
     if(p===fileURLToPath(import.meta.url)) continue;
     assert.doesNotMatch(readFileSync(p,'utf8'),bad,p);
   }
+  const parentRunsRoot = join('/audit/runs/kagoto');
+  assert.doesNotMatch(toRelPosix(parentRunsRoot, join(parentRunsRoot, 'README.md')), FORBIDDEN_REL_PATH);
+  assert.doesNotMatch(toRelPosix(parentRunsRoot, join(parentRunsRoot, 'strict/SKILL.md')), FORBIDDEN_REL_PATH);
+  assert.match(toRelPosix(parentRunsRoot, join(parentRunsRoot, 'runs/output.json')), FORBIDDEN_REL_PATH);
+  assert.match(toRelPosix(parentRunsRoot, join(parentRunsRoot, '.env')), FORBIDDEN_REL_PATH);
+  assert.match(toRelPosix(parentRunsRoot, join(parentRunsRoot, '.env.local')), FORBIDDEN_REL_PATH);
 });
 
 test('厳格モードで未送信の説明を削除対象にしない',()=>{
@@ -67,4 +78,54 @@ test('厳格モードで未送信の説明を削除対象にしない',()=>{
     assert.ok(fixture.includes(text));
     assert.ok(!report.violations.some(v=>v.exact_text.includes(text)||text.includes(v.exact_text)));
   }
+});
+
+test('変更履歴・単体見出し・READMEのZIPタグの版が一致する', () => {
+  const changelogMatch = read('CHANGELOG.md').match(/^##\s+(\d+\.\d+\.\d+)\s*$/m);
+  const skillMatch = read('SKILL.md').match(/^# kagoto — 日本語Web画面の公開前監査（単体版 v(\d+\.\d+\.\d+)）$/m);
+  const readme = read('README.md');
+  const zipMatch = readme.match(/https:\/\/github\.com\/bonno-420\/kagoto\/archive\/refs\/tags\/v(\d+\.\d+\.\d+)\.zip/);
+  assert.ok(changelogMatch, 'CHANGELOG.md に先頭リリース版がない');
+  assert.ok(skillMatch, 'SKILL.md に単体版の版表示がない');
+  assert.ok(zipMatch, 'README.md にタグ固定のZIP URLがない');
+  assert.doesNotMatch(readme, /archive\/refs\/heads\//);
+  assert.equal(skillMatch[1], changelogMatch[1]);
+  assert.equal(zipMatch[1], changelogMatch[1]);
+});
+
+test('preflightはstatSync例外と混在入力でも1個のBLOCKED JSONと終了コード1を返す', () => {
+  const good = resolve(root, 'strict/fixtures/positive.html');
+  const vanished = resolve(root, 'strict/fixtures/vanished.html');
+  const enoent = Object.assign(new Error('ENOENT'), { code: 'ENOENT' });
+  const eacces = Object.assign(new Error('EACCES'), { code: 'EACCES' });
+
+  const r1 = preflight([good, vanished], {
+    statSync: (p) => {
+      if (p === vanished) throw enoent;
+      return { isFile: () => true, size: 12 };
+    },
+    readFileSync: () => '<p>ok</p>',
+  });
+  assert.equal(r1.status, 'BLOCKED');
+  assert.equal(r1.files.length, 2);
+  assert.equal(r1.files[0].error, undefined);
+  assert.equal(r1.files[1].error, 'ファイルがない');
+
+  const r2 = preflight([vanished], {
+    statSync: () => { throw eacces; },
+  });
+  assert.equal(r2.status, 'BLOCKED');
+  assert.equal(r2.files[0].error, 'ファイルを読み込めません');
+
+  const cli = spawnSync(
+    process.execPath,
+    [join(root, 'strict/preflight.mjs'), good, vanished],
+    { encoding: 'utf8' },
+  );
+  assert.equal(cli.status, 1);
+  const parsed = JSON.parse(cli.stdout.trim());
+  assert.equal(parsed.status, 'BLOCKED');
+  assert.equal(parsed.files.length, 2);
+  assert.equal(parsed.files[0].error, undefined);
+  assert.equal(parsed.files[1].error, 'ファイルがない');
 });

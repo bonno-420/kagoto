@@ -7,17 +7,19 @@
  * 監査の対象にできるファイルかだけを見る。監査そのものは行わない。
  * 問題があれば status: BLOCKED を返し、PASS の監査結果を出さない。
  */
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { extname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const ALLOWED = new Set([".html", ".htm", ".jsx", ".tsx", ".md", ".json"]);
 
-export function preflight(paths) {
+export function preflight(paths, fsOps = {}) {
   if (!Array.isArray(paths) || paths.length === 0) {
     return { status: "BLOCKED", reason: "ファイルが指定されていない", files: [] };
   }
 
+  const statFile = fsOps.statSync ?? statSync;
+  const readFile = fsOps.readFileSync ?? readFileSync;
   const files = [];
   const problems = [];
 
@@ -33,14 +35,20 @@ export function preflight(paths) {
       continue;
     }
 
-    if (!existsSync(path)) {
-      item.error = "ファイルがない";
-      problems.push(`${raw}: ファイルがない`);
+    let stat;
+    try {
+      stat = statFile(path);
+    } catch (err) {
+      const msg =
+        err && (err.code === "ENOENT" || err.code === "ENOTDIR")
+          ? "ファイルがない"
+          : "ファイルを読み込めません";
+      item.error = msg;
+      problems.push(`${raw}: ${msg}`);
       files.push(item);
       continue;
     }
 
-    const stat = statSync(path);
     if (!stat.isFile()) {
       item.error = "ファイルではない";
       problems.push(`${raw}: ファイルではない`);
@@ -51,7 +59,7 @@ export function preflight(paths) {
     item.bytes = stat.size;
     let text;
     try {
-      text = readFileSync(path, "utf8");
+      text = readFile(path, "utf8");
     } catch {
       item.error = "ファイルを読み込めません";
       problems.push(`${raw}: ファイルを読み込めません`);

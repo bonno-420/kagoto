@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "summary": {
+    "critical_count": 0,
+    "high_count": 1,
+    "medium_count": 0
+  },
+  "violations": [
+    {
+      "rule_id": "R06_EXCESSIVE_ANNOTATION",
+      "severity": "HIGH",
+      "exact_text": "※参加費は500円です。 ※締切は4月20日です。 ※この画面ではまだ送信されません。",
+      "location_hint": "申込前の確認セクションの注記",
+      "action": "REWRITE",
+      "reason": "同一節に※が3件",
+      "suggestion": "参加費は500円、締切は4月20日です。この画面ではまだ送信されません。"
+    }
+  ]
+}

@@ -9,7 +9,7 @@
 
 ## 使ってみる
 
-[SKILL.md](SKILL.md) と、点検したい画面のURL・画像・HTMLなどをAIに渡します。最初は[架空の申請画面](tests/fixtures/site/application/index.html)で試せます。文言だけを見るならHTMLをAIに渡し、ボタンの動きも見るなら[リポジトリをダウンロード](https://github.com/bonno-420/kagoto/archive/refs/heads/main.zip)して、手元で `tests/fixtures/site/application/index.html` を開いてください。
+[SKILL.md](SKILL.md) と、点検したい画面のURL・画像・HTMLなどをAIに渡します。最初は[架空の申請画面](tests/fixtures/site/application/index.html)で試せます。文言だけを見るならHTMLをAIに渡し、ボタンの動きも見るなら[リポジトリをダウンロード](https://github.com/bonno-420/kagoto/archive/refs/tags/v0.1.3.zip)して、手元で `tests/fixtures/site/application/index.html` を開いてください。
 
 ~~~text
 Kagotoでこの申請画面を見てください。

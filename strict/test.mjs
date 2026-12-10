@@ -78,10 +78,19 @@ const missingExact = negativeReport.violations
   .filter((text) => !negativeSource.includes(text));
 check("負例のexact_textが素材にある", missingExact.length === 0, missingExact.join(" / "));
 
+const preserved = ["検索結果は0件です。", "この画面ではまだ送信されません。"];
+const missingPreserved = preserved.filter((text) => !negativeSource.includes(text));
+check("負例の保護条件が素材にある", missingPreserved.length === 0, missingPreserved.join(" / "));
+const wronglyFlagged = negativeReport.violations
+  .map((v) => v.exact_text)
+  .filter((text) => preserved.includes(text));
+check("期待JSONでは0件・未送信を違反に含めない", wronglyFlagged.length === 0, wronglyFlagged.join(" / "));
+
 // 公開記事の進捗：削除/保持の対
 const progressHtml = join(strict, "fixtures", "progress.html");
 const progressReport = readJson(join(strict, "expected", "progress.json"));
 const progressSource = readFileSync(progressHtml, "utf8");
+check("進捗ペアの入力はREADY", preflight([progressHtml]).status === "READY");
 const progressResult = validateReport(progressReport);
 check("進捗の削除/保持ペアは有効", progressResult.valid, progressResult.errors.join(" / "));
 check(
@@ -90,7 +99,13 @@ check(
     progressReport.summary.critical_count === 2 &&
     progressReport.violations.length === 2
 );
+const missingProgressExact = progressReport.violations
+  .map((v) => v.exact_text)
+  .filter((text) => !progressSource.includes(text));
+check("進捗ペアのexact_textが素材にある", missingProgressExact.length === 0, missingProgressExact.join(" / "));
 const progressDelete = ["残り29プランは準備中です。", "一次情報を確認したものから掲載しています。"];
+const missingProgressDelete = progressDelete.filter((text) => !progressSource.includes(text));
+check("進捗ペアの削除対象2文が素材にある", missingProgressDelete.length === 0, missingProgressDelete.join(" / "));
 check(
   "進捗の2文をDELETE",
   progressDelete.every((text) =>
@@ -102,6 +117,8 @@ const progressKeep = [
   "前日の18〜20時に電話で開催可否を確認してください。",
   "作品例。花材は季節によって変わります。",
 ];
+const missingProgressKeep = progressKeep.filter((text) => !progressSource.includes(text));
+check("進捗ペアの保持対象3文が素材にある", missingProgressKeep.length === 0, missingProgressKeep.join(" / "));
 check(
   "期待JSONでは保持対象の3文を違反に含めない",
   progressKeep.every((text) => !progressReport.violations.some((v) => v.exact_text === text))
@@ -112,11 +129,72 @@ check(
     !JSON.stringify(progressReport).includes("NUMBER")
 );
 
-const preserved = ["検索結果は0件です。", "この画面ではまだ送信されません。"];
-const wronglyFlagged = negativeReport.violations
+// R06: 同一節3注記（陽性）と節分割（陰性対照）のペア
+const r06SameHtml = join(strict, "fixtures", "r06-same-section.html");
+const r06SameReport = readJson(join(strict, "expected", "r06-same-section.json"));
+const r06SameSource = readFileSync(r06SameHtml, "utf8");
+const r06SplitHtml = join(strict, "fixtures", "r06-split-sections.html");
+const r06SplitReport = readJson(join(strict, "expected", "r06-split-sections.json"));
+const r06SplitSource = readFileSync(r06SplitHtml, "utf8");
+
+check("R06陽性の入力はREADY", preflight([r06SameHtml]).status === "READY");
+check("R06陰性対照の入力はREADY", preflight([r06SplitHtml]).status === "READY");
+
+const r06SameResult = validateReport(r06SameReport);
+check("R06陽性のJSONは有効", r06SameResult.valid, r06SameResult.errors.join(" / "));
+check(
+  "R06陽性はPASS・HIGH 1件",
+  r06SameReport.status === "PASS" &&
+    r06SameReport.summary.critical_count === 0 &&
+    r06SameReport.summary.high_count === 1 &&
+    r06SameReport.summary.medium_count === 0 &&
+    r06SameReport.violations.length === 1
+);
+const r06Notes = ["※参加費は500円です。", "※締切は4月20日です。", "※この画面ではまだ送信されません。"];
+const r06ProtectedFacts = ["500円", "4月20日", "まだ送信されません"];
+const r06Violation = r06SameReport.violations[0];
+const missingR06SameExact = r06SameReport.violations
   .map((v) => v.exact_text)
-  .filter((text) => preserved.includes(text));
-check("期待JSONでは0件・未送信を違反に含めない", wronglyFlagged.length === 0, wronglyFlagged.join(" / "));
+  .filter((text) => !r06SameSource.includes(text));
+check("R06陽性のexact_textが素材にある", missingR06SameExact.length === 0, missingR06SameExact.join(" / "));
+const r06SameSections = r06SameSource.match(/<section>[\s\S]*?<\/section>/g) ?? [];
+check(
+  "R06陽性の素材は同一セクションに3注記がある",
+  r06SameSections.length === 1 && r06Notes.every((note) => r06SameSections[0].includes(note))
+);
+check(
+  "R06陽性の違反はR06・HIGH・REWRITEで3条件をsuggestionに保持する",
+  Boolean(r06Violation) &&
+    r06Violation.rule_id === "R06_EXCESSIVE_ANNOTATION" &&
+    r06Violation.severity === "HIGH" &&
+    r06Violation.action === "REWRITE" &&
+    typeof r06Violation.suggestion === "string" &&
+    r06ProtectedFacts.every(
+      (fact) =>
+        r06SameSource.includes(fact) &&
+        r06Violation.exact_text.includes(fact) &&
+        r06Violation.suggestion.includes(fact)
+    )
+);
+
+const r06SplitResult = validateReport(r06SplitReport);
+check("R06陰性対照のJSONは有効", r06SplitResult.valid, r06SplitResult.errors.join(" / "));
+check(
+  "R06陰性対照はPASS・0件",
+  r06SplitReport.status === "PASS" &&
+    r06SplitReport.summary.critical_count === 0 &&
+    r06SplitReport.summary.high_count === 0 &&
+    r06SplitReport.summary.medium_count === 0 &&
+    r06SplitReport.violations.length === 0
+);
+const missingR06SplitNotes = r06Notes.filter((note) => !r06SplitSource.includes(note));
+check("R06陰性対照の3注記が素材にある", missingR06SplitNotes.length === 0, missingR06SplitNotes.join(" / "));
+const r06SplitSections = r06SplitSource.match(/<section>[\s\S]*?<\/section>/g) ?? [];
+check(
+  "R06陰性対照の素材は3注記が別々のセクションに分かれている",
+  r06SplitSections.length === 3 &&
+    r06SplitSections.every((sec) => r06Notes.filter((note) => sec.includes(note)).length === 1)
+);
 
 // 壊れた出力は拒否する
 const invalidDir = join(strict, "fixtures", "invalid");
